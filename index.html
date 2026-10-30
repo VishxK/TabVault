@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TabVault - Bookmark & Tab Manager</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="tailwind.config.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+<body class="bg-darkBg text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-lg border border-indigo-500/30">
+                    <i data-lucide="bookmark-check" class="w-6 h-6"></i>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-white hidden sm:block">TabVault</h1>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xl relative">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="searchInput" placeholder="Search title, URL, or tags..." 
+                       class="w-full bg-slate-800/80 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="addBookmarkBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-3.5 py-2 rounded-xl text-sm flex items-center gap-2 shadow-lg shadow-indigo-500/20 transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Add Bookmark</span>
+                </button>
+                
+                <div class="h-6 w-px bg-slate-800 mx-1 hidden sm:block"></div>
+
+                <!-- Export/Import Actions -->
+                <button id="exportBtn" title="Export Bookmarks (JSON)" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                </button>
+                <label title="Import Bookmarks (JSON)" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition cursor-pointer">
+                    <i data-lucide="upload" class="w-5 h-5"></i>
+                    <input type="file" id="importInput" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row gap-6">
+        
+        <!-- Sidebar - Category Filter -->
+        <aside class="w-full md:w-64 flex-shrink-0">
+            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 sticky top-22">
+                <div class="flex items-center justify-between mb-3 px-2">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Categories</h2>
+                    <button id="addCategoryBtn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                </div>
+                
+                <nav id="categoryList" class="space-y-1">
+                    <!-- Categories will be dynamically rendered here -->
+                </nav>
+
+                <!-- Tags Section -->
+                <div class="mt-8 pt-4 border-t border-slate-800/80 px-2">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Popular Tags</h2>
+                    <div id="tagCloud" class="flex flex-wrap gap-1.5">
+                        <!-- Tags rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1">
+            <!-- Filter Bar / Status -->
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <h2 id="currentCategoryTitle" class="text-lg font-bold text-slate-100">All Bookmarks</h2>
+                    <span id="bookmarkCount" class="text-xs bg-slate-800 text-slate-400 border border-slate-700/50 px-2.5 py-0.5 rounded-full font-medium">0</span>
+                </div>
+                <div id="activeTagFilter" class="hidden items-center gap-2 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs px-2.5 py-1 rounded-lg">
+                    <span id="activeTagName">Tag</span>
+                    <button id="clearTagBtn" class="hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+            </div>
+
+            <!-- Bookmarks Grid -->
+            <div id="bookmarksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Bookmark cards dynamically added here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
+                <div class="p-4 bg-slate-800/40 border border-slate-800 rounded-full text-slate-500 mb-4">
+                    <i data-lucide="bookmark-x" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-300 mb-1">No bookmarks found</h3>
+                <p class="text-slate-500 text-sm max-w-sm mb-4">Add a new favorite link or change your search query to see bookmarks here.</p>
+                <button id="emptyAddBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+                    Add First Bookmark
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Add/Edit Bookmark -->
+    <div id="bookmarkModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+            <button id="closeBookmarkModal" class="absolute right-4 top-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-100 mb-4">Add New Bookmark</h3>
+            
+            <form id="bookmarkForm" class="space-y-4">
+                <input type="hidden" id="bookmarkId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">URL</label>
+                    <input type="url" id="bookmarkUrl" required placeholder="https://example.com" 
+                           class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Title</label>
+                    <input type="text" id="bookmarkTitle" required placeholder="Website Name" 
+                           class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Category</label>
+                    <select id="bookmarkCategory" class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tags (comma separated)</label>
+                    <input type="text" id="bookmarkTags" placeholder="dev, tools, reference" 
+                           class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Notes (optional)</label>
+                    <textarea id="bookmarkNotes" rows="2" placeholder="Brief note or description..." 
+                              class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" id="cancelBookmarkModal" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition">Cancel</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm transition shadow-lg shadow-indigo-500/20">Save Bookmark</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-all transform translate-y-20 opacity-0 z-50 pointer-events-none">
+        <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toastMsg" class="text-sm font-medium">Notification message</span>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+ 
+</body>
+</html>

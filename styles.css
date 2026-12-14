@@ -101,3 +101,799 @@ body { font-family: 'Inter', sans-serif; }
 .bookmark-grid-dragging .bookmark-card.is-reorderable {
     user-select: none;
 }
+
+:root {
+    color-scheme: light;
+    --page: #f4f7f5;
+    --surface: #ffffff;
+    --surface-subtle: #f7faf8;
+    --line: #e3eae6;
+    --text: #172522;
+    --muted: #66756f;
+    --accent: #16766c;
+    --accent-soft: #e8f4f1;
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.035);
+}
+
+html {
+    background: var(--page);
+}
+
+body.app-shell {
+    background: var(--page) !important;
+    color: var(--text) !important;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -0.01em;
+}
+
+header {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: var(--line) !important;
+    box-shadow: 0 1px 0 rgba(16, 24, 40, 0.025);
+}
+
+header > div {
+    min-height: 4.25rem;
+}
+
+header h1 {
+    color: var(--text) !important;
+    letter-spacing: -0.035em;
+}
+
+header > div > div:first-child > div {
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    border-color: #d3eae4 !important;
+}
+
+#searchInput {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: var(--text) !important;
+    box-shadow: inset 0 1px 1px rgba(16, 24, 40, 0.02);
+}
+
+#searchInput:focus,
+.app-shell input:focus,
+.app-shell textarea:focus,
+.app-shell select:focus {
+    border-color: #71b8aa !important;
+    box-shadow: 0 0 0 3px rgba(22, 118, 108, 0.12) !important;
+}
+
+#addBookmarkBtn,
+#confirmExportFolder,
+#saveExistingBookmarks,
+#passwordSignInButton,
+#magicLinkButton,
+#bookmarkForm button[type="submit"] {
+    background-color: var(--accent) !important;
+    box-shadow: 0 2px 5px rgba(22, 118, 108, 0.16);
+}
+
+#addBookmarkBtn:hover,
+#confirmExportFolder:hover,
+#saveExistingBookmarks:hover,
+#passwordSignInButton:hover,
+#magicLinkButton:hover,
+#bookmarkForm button[type="submit"]:hover {
+    background-color: #115e59 !important;
+}
+
+#accountButton {
+    background: #fff !important;
+    color: #344054 !important;
+    border: 1px solid var(--line);
+}
+
+#accountButton:hover,
+#exportBtn:hover,
+#exportFolderBtn:hover,
+header label:hover {
+    background: #f1f5f9 !important;
+    color: var(--text) !important;
+}
+
+#signOutButton {
+    color: var(--muted) !important;
+}
+
+#signOutButton:hover {
+    background: #f1f5f9;
+    color: var(--text) !important;
+}
+
+aside > div {
+    background: var(--surface) !important;
+    border-color: var(--line) !important;
+    border-radius: 1rem !important;
+    box-shadow: var(--shadow-card);
+}
+
+aside .border-t {
+    border-color: #edf0f4 !important;
+}
+
+#currentCategoryTitle {
+    color: var(--text) !important;
+    font-weight: 650;
+}
+
+#categoryList button {
+    border: 1px solid transparent;
+    border-radius: 0.7rem !important;
+    color: #667085 !important;
+    transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+#categoryList button:hover {
+    background: #f8fafc !important;
+    color: var(--text) !important;
+}
+
+#categoryList button.bg-indigo-600\/15 {
+    background: var(--accent-soft) !important;
+    border-color: #d3eae4 !important;
+    color: #12645c !important;
+}
+
+#categoryList button.bg-indigo-600\/15 span:last-child {
+    background: #dff0eb !important;
+    color: #12645c !important;
+}
+
+#categoryList button span:last-child {
+    background: #f1f5f9 !important;
+    color: #667085 !important;
+}
+
+aside h2,
+main h2 {
+    letter-spacing: -0.025em;
+}
+
+#bookmarksGrid {
+    gap: 1rem;
+}
+
+.bookmark-card {
+    background: var(--surface) !important;
+    border-color: var(--line) !important;
+    border-radius: 1rem !important;
+    box-shadow: var(--shadow-card);
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
+}
+
+.bookmark-card:hover {
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.075) !important;
+    transform: translateY(-2px);
+}
+
+.bookmark-card h3 {
+    color: #1d2939 !important;
+    font-weight: 600;
+}
+
+.bookmark-card a,
+.bookmark-card p {
+    color: #667085 !important;
+}
+
+.bookmark-card a:hover {
+    color: var(--accent) !important;
+}
+
+.bookmark-card .bg-slate-800 {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+
+.bookmark-card .border-t {
+    border-color: #edf0f4 !important;
+}
+
+.bookmark-card p {
+    background: #f8fafc !important;
+    border-color: #edf0f4 !important;
+}
+
+.bookmark-card span.text-\[10px\] {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #667085 !important;
+}
+
+.bookmark-card button {
+    color: #667085 !important;
+}
+
+.bookmark-card button:hover {
+    background: #f1f5f9 !important;
+    color: var(--accent) !important;
+}
+
+.bookmark-card button[title^="Remove from starred"] {
+    color: #d97706 !important;
+}
+
+.bookmark-card button[title^="Remove from starred"] svg {
+    fill: #fbbf24;
+}
+
+.bookmark-card .bookmark-drag-handle {
+    color: #98a2b3 !important;
+    background: transparent !important;
+}
+
+.bookmark-card .bookmark-drag-handle:hover {
+    color: var(--accent) !important;
+    background: var(--accent-soft) !important;
+}
+
+#bookmarkCount {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #475467 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+#activeTagFilter {
+    background: var(--accent-soft) !important;
+    border-color: #e0e7ff !important;
+    color: #12645c !important;
+}
+
+#tagCloud button {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #667085 !important;
+}
+
+#tagCloud button:hover {
+    background: var(--accent-soft) !important;
+    border-color: #b6ddd3 !important;
+    color: #12645c !important;
+}
+
+#emptyState > div:first-child {
+    background: #fff !important;
+    border-color: var(--line) !important;
+    color: #98a2b3 !important;
+    box-shadow: var(--shadow-card);
+}
+
+#emptyState h3 {
+    color: #344054 !important;
+}
+
+#emptyState p {
+    color: #667085 !important;
+}
+
+#emptyAddBtn {
+    border-radius: 0.7rem;
+    background: var(--accent) !important;
+}
+
+.fixed.inset-0.z-50 {
+    background: rgba(15, 23, 42, 0.42) !important;
+    backdrop-filter: blur(5px);
+}
+
+#bookmarkModal > div,
+#deleteBookmarkModal > div,
+#existingBookmarksModal > div,
+#authModal > div,
+#exportFolderModal > div {
+    background: #fff !important;
+    border-color: var(--line) !important;
+    border-radius: 1.1rem !important;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.18) !important;
+    color: var(--text) !important;
+}
+
+#bookmarkModal h3,
+#deleteBookmarkModal h3,
+#existingBookmarksModal h3,
+#authModal h3,
+#exportFolderModal h3 {
+    color: var(--text) !important;
+    letter-spacing: -0.03em;
+}
+
+#bookmarkModal label,
+#deleteBookmarkModal label,
+#authModal label,
+#exportFolderModal label {
+    color: #475467 !important;
+}
+
+#bookmarkModal input,
+#bookmarkModal textarea,
+#bookmarkModal select,
+#deleteBookmarkConfirmation,
+#existingBookmarksSearch,
+#exportFolderSelect,
+#authEmail,
+#authPassword {
+    background: #fff !important;
+    border-color: #d0d5dd !important;
+    color: var(--text) !important;
+    border-radius: 0.7rem !important;
+}
+
+#bookmarkModal input::placeholder,
+#bookmarkModal textarea::placeholder,
+#existingBookmarksSearch::placeholder,
+#authEmail::placeholder,
+#authPassword::placeholder {
+    color: #98a2b3 !important;
+}
+
+#authModal #googleSignInButton {
+    border: 1px solid #d0d5dd;
+    border-radius: 0.7rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+#authModal #passwordSignUpButton {
+    background: #fff !important;
+    border: 1px solid #d0d5dd;
+    color: #344054 !important;
+    border-radius: 0.7rem;
+}
+
+#authModal #passwordSignUpButton:hover {
+    background: #f8fafc !important;
+}
+
+#authModal #magicLinkButton {
+    background: transparent !important;
+    box-shadow: none;
+}
+
+#existingBookmarksList {
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.bookmark-selection-item {
+    background: #fff;
+    border-color: #eaecf0;
+    border-radius: 0.8rem;
+}
+
+.bookmark-selection-item:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.bookmark-selection-item:has(input:checked) {
+    background: #f1f8f5;
+    border-color: #8fc9ba;
+}
+
+.bookmark-selection-item span span:first-child {
+    color: #344054 !important;
+}
+
+.bookmark-selection-item span span:last-child {
+    color: #667085 !important;
+}
+
+.bookmark-selection-checkbox {
+    background: #fff;
+}
+
+.bookmark-selection-favicon {
+    background: #f8fafc;
+    border-color: #eaecf0;
+}
+
+#closeBookmarkModal,
+#closeDeleteBookmarkModal,
+#closeExistingBookmarksModal,
+#closeAuthModal,
+#closeExportFolderModal {
+    color: #98a2b3 !important;
+}
+
+#closeBookmarkModal:hover,
+#closeDeleteBookmarkModal:hover,
+#closeExistingBookmarksModal:hover,
+#closeAuthModal:hover,
+#closeExportFolderModal:hover {
+    color: #344054 !important;
+}
+
+#cancelBookmarkModal,
+#cancelDeleteBookmark,
+#cancelExistingBookmarks,
+#cancelExportFolder {
+    color: #667085 !important;
+}
+
+#toast {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+    background-clip: padding-box;
+}
+
+@media (max-width: 640px) {
+    header > div {
+        gap: 0.65rem;
+    }
+
+    #accountButton {
+        padding-inline: 0.65rem;
+    }
+
+    #bookmarksGrid {
+        gap: 0.75rem;
+    }
+
+    #bookmarkModal > div,
+    #deleteBookmarkModal > div,
+    #existingBookmarksModal > div,
+    #authModal > div,
+    #exportFolderModal > div {
+        padding: 1.25rem;
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #101715;
+    --surface: #18211e;
+    --surface-subtle: #1d2925;
+    --line: #2b3833;
+    --text: #e6eeea;
+    --muted: #a0aea8;
+    --accent: #61b7a7;
+    --accent-soft: #1d3832;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme="dark"] {
+    background: var(--page);
+}
+
+:root[data-theme="dark"] body.app-shell {
+    background: var(--page) !important;
+    color: var(--text) !important;
+}
+
+:root[data-theme="dark"] header {
+    background: rgba(24, 33, 30, 0.94) !important;
+    border-color: var(--line) !important;
+}
+
+:root[data-theme="dark"] header h1,
+:root[data-theme="dark"] #currentCategoryTitle {
+    color: var(--text) !important;
+}
+
+:root[data-theme="dark"] header > div > div:first-child > div {
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    border-color: #31574e !important;
+}
+
+:root[data-theme="dark"] #searchInput {
+    background: #1d2925 !important;
+    border-color: #35443e !important;
+    color: var(--text) !important;
+}
+
+:root[data-theme="dark"] #searchInput::placeholder,
+:root[data-theme="dark"] .app-shell input::placeholder,
+:root[data-theme="dark"] .app-shell textarea::placeholder {
+    color: #84938c !important;
+}
+
+:root[data-theme="dark"] #accountButton,
+:root[data-theme="dark"] #exportBtn,
+:root[data-theme="dark"] #exportFolderBtn,
+:root[data-theme="dark"] header label,
+:root[data-theme="dark"] #themeToggle {
+    background: #1d2925 !important;
+    border-color: #35443e !important;
+    color: #c3cec8 !important;
+}
+
+:root[data-theme="dark"] #accountButton:hover,
+:root[data-theme="dark"] #exportBtn:hover,
+:root[data-theme="dark"] #exportFolderBtn:hover,
+:root[data-theme="dark"] header label:hover,
+:root[data-theme="dark"] #themeToggle:hover {
+    background: #273630 !important;
+    color: #f0f5f2 !important;
+}
+
+:root[data-theme="dark"] #signOutButton {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] #signOutButton:hover {
+    background: #273630;
+    color: #f0f5f2 !important;
+}
+
+:root[data-theme="dark"] aside > div,
+:root[data-theme="dark"] .bookmark-card {
+    background: var(--surface) !important;
+    border-color: var(--line) !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+:root[data-theme="dark"] aside .border-t,
+:root[data-theme="dark"] .bookmark-card .border-t {
+    border-color: #2b3833 !important;
+}
+
+:root[data-theme="dark"] #categoryList button {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] #categoryList button:hover {
+    background: #202c27 !important;
+    color: #e6eeea !important;
+}
+
+:root[data-theme="dark"] #categoryList button.bg-indigo-600\/15 {
+    background: #1d3832 !important;
+    border-color: #31574e !important;
+    color: #8bd1c1 !important;
+}
+
+:root[data-theme="dark"] #categoryList button.bg-indigo-600\/15 span:last-child {
+    background: #294b41 !important;
+    color: #a6dfd2 !important;
+}
+
+:root[data-theme="dark"] #categoryList button span:last-child,
+:root[data-theme="dark"] #bookmarkCount {
+    background: #26332e !important;
+    border-color: #35443e !important;
+    color: #aab8b1 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card:hover {
+    border-color: #43564e !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2) !important;
+}
+
+:root[data-theme="dark"] .bookmark-card h3 {
+    color: #e6eeea !important;
+}
+
+:root[data-theme="dark"] .bookmark-card a,
+:root[data-theme="dark"] .bookmark-card p {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card a:hover {
+    color: #8bd1c1 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card .bg-slate-800,
+:root[data-theme="dark"] .bookmark-card span.text-\[10px\] {
+    background: #26332e !important;
+    border-color: #35443e !important;
+    color: #b4c0ba !important;
+}
+
+:root[data-theme="dark"] .bookmark-card p {
+    background: #1d2925 !important;
+    border-color: #2b3833 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card button {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card button:hover {
+    background: #273630 !important;
+    color: #8bd1c1 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card button[title^="Remove from starred"] {
+    color: #fbbf24 !important;
+}
+
+:root[data-theme="dark"] .bookmark-card .bookmark-drag-handle {
+    color: #84938c !important;
+}
+
+:root[data-theme="dark"] .bookmark-card .bookmark-drag-handle:hover {
+    color: #8bd1c1 !important;
+    background: #1d3832 !important;
+}
+
+:root[data-theme="dark"] #bookmarkCount {
+    color: #b4c0ba !important;
+}
+
+:root[data-theme="dark"] #activeTagFilter {
+    background: #1d3832 !important;
+    border-color: #31574e !important;
+    color: #a6dfd2 !important;
+}
+
+:root[data-theme="dark"] #tagCloud button {
+    background: #26332e !important;
+    border-color: #35443e !important;
+    color: #b4c0ba !important;
+}
+
+:root[data-theme="dark"] #tagCloud button:hover {
+    background: #1d3832 !important;
+    border-color: #31574e !important;
+    color: #a6dfd2 !important;
+}
+
+:root[data-theme="dark"] #emptyState > div:first-child {
+    background: #18211e !important;
+    border-color: #2b3833 !important;
+    color: #84938c !important;
+}
+
+:root[data-theme="dark"] #emptyState h3 {
+    color: #dce6e1 !important;
+}
+
+:root[data-theme="dark"] #emptyState p {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] .fixed.inset-0.z-50 {
+    background: rgba(3, 8, 6, 0.68) !important;
+}
+
+:root[data-theme="dark"] #bookmarkModal > div,
+:root[data-theme="dark"] #deleteBookmarkModal > div,
+:root[data-theme="dark"] #existingBookmarksModal > div,
+:root[data-theme="dark"] #authModal > div,
+:root[data-theme="dark"] #exportFolderModal > div {
+    background: #18211e !important;
+    border-color: #2b3833 !important;
+    color: var(--text) !important;
+}
+
+:root[data-theme="dark"] #bookmarkModal h3,
+:root[data-theme="dark"] #deleteBookmarkModal h3,
+:root[data-theme="dark"] #existingBookmarksModal h3,
+:root[data-theme="dark"] #authModal h3,
+:root[data-theme="dark"] #exportFolderModal h3 {
+    color: #e6eeea !important;
+}
+
+:root[data-theme="dark"] #bookmarkModal p,
+:root[data-theme="dark"] #deleteBookmarkModal p,
+:root[data-theme="dark"] #existingBookmarksModal p,
+:root[data-theme="dark"] #authModal p,
+:root[data-theme="dark"] #exportFolderModal p {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] #bookmarkModal label,
+:root[data-theme="dark"] #deleteBookmarkModal label,
+:root[data-theme="dark"] #authModal label,
+:root[data-theme="dark"] #exportFolderModal label {
+    color: #b4c0ba !important;
+}
+
+:root[data-theme="dark"] #bookmarkModal input,
+:root[data-theme="dark"] #bookmarkModal textarea,
+:root[data-theme="dark"] #bookmarkModal select,
+:root[data-theme="dark"] #deleteBookmarkConfirmation,
+:root[data-theme="dark"] #existingBookmarksSearch,
+:root[data-theme="dark"] #exportFolderSelect,
+:root[data-theme="dark"] #authEmail,
+:root[data-theme="dark"] #authPassword {
+    background: #202c27 !important;
+    border-color: #3a4b43 !important;
+    color: #e6eeea !important;
+}
+
+:root[data-theme="dark"] #bookmarkModal input::placeholder,
+:root[data-theme="dark"] #bookmarkModal textarea::placeholder,
+:root[data-theme="dark"] #existingBookmarksSearch::placeholder,
+:root[data-theme="dark"] #authEmail::placeholder,
+:root[data-theme="dark"] #authPassword::placeholder {
+    color: #84938c !important;
+}
+
+:root[data-theme="dark"] #authModal #googleSignInButton {
+    background: #f8fafc !important;
+    color: #172522 !important;
+}
+
+:root[data-theme="dark"] #authModal #passwordSignUpButton {
+    background: #202c27 !important;
+    border-color: #3a4b43 !important;
+    color: #d5dfda !important;
+}
+
+:root[data-theme="dark"] #authModal #passwordSignUpButton:hover {
+    background: #273630 !important;
+}
+
+:root[data-theme="dark"] .bookmark-selection-item {
+    background: #1d2925;
+    border-color: #2b3833;
+}
+
+:root[data-theme="dark"] .bookmark-selection-item:hover {
+    background: #26332e;
+    border-color: #43564e;
+}
+
+:root[data-theme="dark"] .bookmark-selection-item:has(input:checked) {
+    background: #1d3832;
+    border-color: #4a897b;
+}
+
+:root[data-theme="dark"] .bookmark-selection-item span span:first-child {
+    color: #e6eeea !important;
+}
+
+:root[data-theme="dark"] .bookmark-selection-item span span:last-child {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] .bookmark-selection-checkbox {
+    background: #101715;
+}
+
+:root[data-theme="dark"] .bookmark-selection-favicon {
+    background: #26332e;
+    border-color: #3a4b43;
+}
+
+:root[data-theme="dark"] #closeBookmarkModal,
+:root[data-theme="dark"] #closeDeleteBookmarkModal,
+:root[data-theme="dark"] #closeExistingBookmarksModal,
+:root[data-theme="dark"] #closeAuthModal,
+:root[data-theme="dark"] #closeExportFolderModal,
+:root[data-theme="dark"] #cancelBookmarkModal,
+:root[data-theme="dark"] #cancelDeleteBookmark,
+:root[data-theme="dark"] #cancelExistingBookmarks,
+:root[data-theme="dark"] #cancelExportFolder {
+    color: #a0aea8 !important;
+}
+
+:root[data-theme="dark"] #closeBookmarkModal:hover,
+:root[data-theme="dark"] #closeDeleteBookmarkModal:hover,
+:root[data-theme="dark"] #closeExistingBookmarksModal:hover,
+:root[data-theme="dark"] #closeAuthModal:hover,
+:root[data-theme="dark"] #closeExportFolderModal:hover,
+:root[data-theme="dark"] #cancelBookmarkModal:hover,
+:root[data-theme="dark"] #cancelDeleteBookmark:hover,
+:root[data-theme="dark"] #cancelExistingBookmarks:hover,
+:root[data-theme="dark"] #cancelExportFolder:hover {
+    color: #f0f5f2 !important;
+}

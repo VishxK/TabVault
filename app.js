@@ -71,6 +71,7 @@ const exportFolderSelect = $('exportFolderSelect');
 const authModal = $('authModal');
 const accountButton = $('accountButton');
 const signOutButton = $('signOutButton');
+const themeToggle = $('themeToggle');
 let pendingDeleteBookmark = null;
 let existingBookmarkSelection = new Set();
 let bookmarkSearchIndex = new Fuse(state.bookmarks, {
@@ -297,7 +298,10 @@ function getAuthRedirectUrl() {
         showToast('Open TabVault through localhost or its deployed URL to sign in.', 'error');
         return null;
     }
-    return `${window.location.origin}${window.location.pathname}`;
+    if (['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+        return `${window.location.origin}${window.location.pathname}`;
+    }
+    return window.TABVAULT_SUPABASE_CONFIG.siteUrl;
 }
 
 accountButton.addEventListener('click', () => {
@@ -317,29 +321,87 @@ $('googleSignInButton').addEventListener('click', async () => {
         showToast(`Google sign-in failed: ${error.message}`, 'error');
     }
 });
-$('magicLinkForm').addEventListener('submit', async event => {
+const emailPasswordForm = $('emailPasswordForm');
+const authEmailInput = $('authEmail');
+const authPasswordInput = $('authPassword');
+
+emailPasswordForm.addEventListener('submit', async event => {
     event.preventDefault();
+    const button = $('passwordSignInButton');
+    button.disabled = true;
+    try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+            email: authEmailInput.value.trim(),
+            password: authPasswordInput.value
+        });
+        if (error) {
+            showToast(`Sign-in failed: ${error.message}`, 'error');
+            return;
+        }
+        closeAuthModal();
+        showToast('Signed in successfully.');
+    } catch (error) {
+        showToast(`Sign-in failed: ${error.message}`, 'error');
+    } finally {
+        button.disabled = false;
+    }
+});
+
+$('passwordSignUpButton').addEventListener('click', async () => {
+    if (!emailPasswordForm.reportValidity()) return;
+    const redirectTo = getAuthRedirectUrl();
+    if (!redirectTo) return;
+    const button = $('passwordSignUpButton');
+    button.disabled = true;
+    try {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email: authEmailInput.value.trim(),
+            password: authPasswordInput.value,
+            options: { emailRedirectTo: redirectTo }
+        });
+        if (error) {
+            showToast(`Account creation failed: ${error.message}`, 'error');
+            return;
+        }
+        if (data.session) {
+            closeAuthModal();
+            showToast('Account created successfully.');
+        } else {
+            closeAuthModal();
+            showToast('Check your email to confirm your account.');
+        }
+    } catch (error) {
+        showToast(`Account creation failed: ${error.message}`, 'error');
+    } finally {
+        button.disabled = false;
+    }
+});
+
+$('magicLinkButton').addEventListener('click', async () => {
+    if (!authEmailInput.checkValidity() || !authEmailInput.value.trim()) {
+        authEmailInput.reportValidity();
+        return;
+    }
     const redirectTo = getAuthRedirectUrl();
     if (!redirectTo) return;
     const button = $('magicLinkButton');
     button.disabled = true;
-    let error;
     try {
-        ({ error } = await supabaseClient.auth.signInWithOtp({
-            email: $('authEmail').value.trim(),
+        const { error } = await supabaseClient.auth.signInWithOtp({
+            email: authEmailInput.value.trim(),
             options: { emailRedirectTo: redirectTo }
-        }));
-    } catch (requestError) {
-        error = requestError;
+        });
+        if (error) {
+            showToast(`Could not send sign-in link: ${error.message}`, 'error');
+            return;
+        }
+        closeAuthModal();
+        showToast('Check your email for the sign-in link.');
+    } catch (error) {
+        showToast(`Could not send sign-in link: ${error.message}`, 'error');
     } finally {
         button.disabled = false;
     }
-    if (error) {
-        showToast(`Could not send sign-in link: ${error.message}`, 'error');
-        return;
-    }
-    closeAuthModal();
-    showToast('Check your email for the sign-in link.');
 });
 signOutButton.addEventListener('click', async () => {
     try {
@@ -347,6 +409,36 @@ signOutButton.addEventListener('click', async () => {
         if (error) showToast(`Sign out failed: ${error.message}`, 'error');
     } catch (error) {
         showToast(`Sign out failed: ${error.message}`, 'error');
+    }
+});
+
+const themePreferences = ['system', 'light', 'dark'];
+function applyThemePreference(preference) {
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = preference === 'system'
+        ? (systemPrefersDark ? 'dark' : 'light')
+        : preference;
+    const icon = preference === 'system' ? 'monitor' : preference === 'dark' ? 'moon' : 'sun';
+
+    document.documentElement.dataset.themePreference = preference;
+    document.documentElement.dataset.theme = theme;
+    themeToggle.title = `Theme: ${preference.charAt(0).toUpperCase()}${preference.slice(1)}`;
+    themeToggle.setAttribute('aria-label', themeToggle.title);
+    themeToggle.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5"></i>`;
+    lucide.createIcons();
+}
+
+themeToggle.addEventListener('click', () => {
+    const currentPreference = document.documentElement.dataset.themePreference || 'system';
+    const currentIndex = themePreferences.indexOf(currentPreference);
+    const nextPreference = themePreferences[(currentIndex + 1) % themePreferences.length];
+    localStorage.setItem('tv_theme', nextPreference);
+    applyThemePreference(nextPreference);
+});
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if ((document.documentElement.dataset.themePreference || 'system') === 'system') {
+        applyThemePreference('system');
     }
 });
 
@@ -867,6 +959,7 @@ $('importInput').addEventListener('change', event => {
 });
 
 window.onload = async () => {
+    applyThemePreference(document.documentElement.dataset.themePreference || 'system');
     renderCategoryOptions();
     renderCategories();
     renderTags();

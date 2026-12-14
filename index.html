@@ -57,8 +57,14 @@
                 </button>
                 <label title="Import Bookmarks (JSON or HTML)" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition cursor-pointer">
                     <i data-lucide="upload" class="w-5 h-5"></i>
-                    <input type="file" id="importInput" accept=".json,.html,.htm" class="hidden">
+                    <input type="file" id="importInput" accept=".json,application/json,text/json,.html,.htm" class="hidden">
                 </label>
+                <button id="accountButton" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-sm font-medium transition">
+                    Sign in
+                </button>
+                <button id="signOutButton" class="hidden text-slate-400 hover:text-white px-2 py-2 rounded-xl text-sm transition">
+                    Sign out
+                </button>
             </div>
         </div>
     </header>
@@ -242,6 +248,31 @@
         </div>
     </div>
 
+    <!-- Sign-in modal -->
+    <div id="authModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+            <button id="closeAuthModal" class="absolute right-4 top-4 text-slate-400 hover:text-white" type="button">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-xl font-bold text-slate-100 mb-1">Sign in to TabVault</h3>
+            <p class="text-sm text-slate-400 mb-5">Your bookmarks will sync securely across your devices.</p>
+            <button id="googleSignInButton" type="button" class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-900 font-medium px-4 py-2.5 rounded-xl transition">
+                <i data-lucide="globe" class="w-4 h-4"></i> Continue with Google
+            </button>
+            <div class="flex items-center gap-3 my-5 text-xs text-slate-500">
+                <span class="h-px bg-slate-800 flex-1"></span><span>OR</span><span class="h-px bg-slate-800 flex-1"></span>
+            </div>
+            <form id="magicLinkForm" class="space-y-3">
+                <label for="authEmail" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Email address</label>
+                <input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"
+                       class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button id="magicLinkButton" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition">
+                    Send sign-in link
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-all transform translate-y-20 opacity-0 z-50 pointer-events-none">
         <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
@@ -249,6 +280,8 @@
     </div>
 
     <!-- Application Script -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="app.js"></script>
  
 </body>

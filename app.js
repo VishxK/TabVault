@@ -12,6 +12,14 @@ const INITIAL_BOOKMARKS = [
     { id: '3', title: 'YouTube', url: 'https://youtube.com', category: 'social', tags: ['video', 'media', 'entertainment'], notes: 'Video platform for tutorials and entertainment.', isFavorite: false, createdAt: Date.now() - 200000 }
 ];
 
+const supabaseClient = window.supabase.createClient(
+    window.TABVAULT_SUPABASE_CONFIG.url,
+    window.TABVAULT_SUPABASE_CONFIG.anonKey
+);
+let currentUser = null;
+let cloudSyncQueue = Promise.resolve();
+let loadedAccountId = null;
+
 let state = {
     categories: JSON.parse(localStorage.getItem('tv_categories')) || DEFAULT_CATEGORIES,
     bookmarks: JSON.parse(localStorage.getItem('tv_bookmarks')) || INITIAL_BOOKMARKS,
@@ -23,6 +31,10 @@ state.bookmarks = state.bookmarks.map(bookmark => ({
     ...bookmark,
     isFavorite: bookmark.isFavorite === true
 }));
+let guestState = {
+    categories: state.categories.map(category => ({ ...category })),
+    bookmarks: state.bookmarks.map(bookmark => ({ ...bookmark }))
+};
 
 const $ = id => document.getElementById(id);
 const bookmarksGrid = $('bookmarksGrid');
@@ -56,6 +68,9 @@ const deleteBookmarkConfirmation = $('deleteBookmarkConfirmation');
 const confirmDeleteBookmark = $('confirmDeleteBookmark');
 const exportFolderModal = $('exportFolderModal');
 const exportFolderSelect = $('exportFolderSelect');
+const authModal = $('authModal');
+const accountButton = $('accountButton');
+const signOutButton = $('signOutButton');
 let pendingDeleteBookmark = null;
 let existingBookmarkSelection = new Set();
 let bookmarkSearchIndex = new Fuse(state.bookmarks, {
@@ -70,9 +85,270 @@ function rebuildSearchIndex() {
 }
 
 function saveToStorage() {
-    localStorage.setItem('tv_categories', JSON.stringify(state.categories));
-    localStorage.setItem('tv_bookmarks', JSON.stringify(state.bookmarks));
+    const userId = currentUser?.id;
+    const categoryKey = userId ? `tv_categories_${userId}` : 'tv_categories';
+    const bookmarkKey = userId ? `tv_bookmarks_${userId}` : 'tv_bookmarks';
+    const snapshot = {
+        categories: state.categories.map(category => ({ ...category })),
+        bookmarks: state.bookmarks.map(bookmark => ({ ...bookmark }))
+    };
+    localStorage.setItem(categoryKey, JSON.stringify(snapshot.categories));
+    localStorage.setItem(bookmarkKey, JSON.stringify(snapshot.bookmarks));
+
+    if (userId && loadedAccountId === userId) {
+        cloudSyncQueue = cloudSyncQueue
+            .then(() => currentUser?.id === userId ? syncAccountData(userId, snapshot) : undefined)
+            .catch(error => {
+                console.error('Supabase sync failed:', error);
+                showToast(`Cloud sync failed: ${error.message}`, 'error');
+            });
+    } else {
+        if (!userId) guestState = snapshot;
+    }
 }
+
+function getAccountLocalState(userId) {
+    const categories = localStorage.getItem(`tv_categories_${userId}`);
+    const bookmarks = localStorage.getItem(`tv_bookmarks_${userId}`);
+    if (!categories || !bookmarks) return null;
+    return {
+        categories: JSON.parse(categories),
+        bookmarks: JSON.parse(bookmarks)
+    };
+}
+
+function writeAccountLocalState(userId) {
+    localStorage.setItem(`tv_categories_${userId}`, JSON.stringify(state.categories));
+    localStorage.setItem(`tv_bookmarks_${userId}`, JSON.stringify(state.bookmarks));
+}
+
+function updateAuthControls() {
+    accountButton.textContent = currentUser ? currentUser.email : 'Sign in';
+    accountButton.title = currentUser ? `Signed in as ${currentUser.email}` : 'Sign in to sync your bookmarks';
+    accountButton.classList.toggle('max-w-40', Boolean(currentUser));
+    accountButton.classList.toggle('truncate', Boolean(currentUser));
+    signOutButton.classList.toggle('hidden', !currentUser);
+}
+
+async function syncTable(tableName, userId, rows) {
+    if (rows.length) {
+        const { error } = await supabaseClient
+            .from(tableName)
+            .upsert(rows, { onConflict: 'user_id,id' });
+        if (error) throw error;
+    }
+
+    const { data: existingRows, error: selectError } = await supabaseClient
+        .from(tableName)
+        .select('id')
+        .eq('user_id', userId);
+    if (selectError) throw selectError;
+
+    const rowIds = new Set(rows.map(row => row.id));
+    const obsoleteIds = existingRows
+        .map(row => row.id)
+        .filter(id => !rowIds.has(id));
+    if (obsoleteIds.length) {
+        const { error } = await supabaseClient
+            .from(tableName)
+            .delete()
+            .eq('user_id', userId)
+            .in('id', obsoleteIds);
+        if (error) throw error;
+    }
+}
+
+async function syncAccountData(userId, snapshot) {
+    const categories = snapshot.categories
+        .filter(category => category.id !== 'all' && category.id !== 'starred')
+        .map((category, position) => ({
+            user_id: userId,
+            id: category.id,
+            name: category.name,
+            icon: category.icon || 'folder',
+            position
+        }));
+    const bookmarks = snapshot.bookmarks.map((bookmark, position) => ({
+        user_id: userId,
+        id: String(bookmark.id),
+        title: bookmark.title,
+        url: bookmark.url,
+        category: bookmark.category,
+        tags: bookmark.tags || [],
+        notes: bookmark.notes || '',
+        is_favorite: bookmark.isFavorite === true,
+        created_at: Number(bookmark.createdAt) || Date.now(),
+        position
+    }));
+
+    await syncTable('user_categories', userId, categories);
+    await syncTable('user_bookmarks', userId, bookmarks);
+}
+
+async function loadAccountData(user) {
+    const userId = user.id;
+    const [categoriesResult, bookmarksResult] = await Promise.all([
+        supabaseClient.from('user_categories').select('id,name,icon,position').eq('user_id', userId).order('position'),
+        supabaseClient.from('user_bookmarks').select('id,title,url,category,tags,notes,is_favorite,created_at,position').eq('user_id', userId).order('position')
+    ]);
+    if (categoriesResult.error) throw categoriesResult.error;
+    if (bookmarksResult.error) throw bookmarksResult.error;
+
+    const cloudCategories = categoriesResult.data.map(category => ({
+        id: category.id,
+        name: category.name,
+        icon: category.icon
+    }));
+    const cloudBookmarks = bookmarksResult.data.map(bookmark => ({
+            id: bookmark.id,
+            title: bookmark.title,
+            url: bookmark.url,
+            category: bookmark.category,
+            tags: bookmark.tags || [],
+            notes: bookmark.notes || '',
+            isFavorite: bookmark.is_favorite,
+            createdAt: Number(bookmark.created_at)
+    }));
+    const accountLocalState = getAccountLocalState(userId);
+    const migrateGuestState = localStorage.getItem('tv_legacy_data_migrated') !== 'true';
+    const migrationSource = migrateGuestState
+        ? accountLocalState || guestState
+        : accountLocalState;
+    const localDataToMerge = migrateGuestState ? migrationSource : null;
+    const hasCloudData = cloudCategories.length > 0 || cloudBookmarks.length > 0;
+
+    if (hasCloudData) {
+        const categoriesById = new Map(DEFAULT_CATEGORIES.map(category => [category.id, { ...category }]));
+        (localDataToMerge?.categories || []).forEach(category => {
+            if (category.id !== 'all' && category.id !== 'starred') {
+                categoriesById.set(category.id, { ...category });
+            }
+        });
+        cloudCategories.forEach(category => categoriesById.set(category.id, category));
+        state.categories = [...categoriesById.values()];
+
+        const bookmarksById = new Map((localDataToMerge?.bookmarks || []).map(bookmark => [
+            String(bookmark.id),
+            { ...bookmark, isFavorite: bookmark.isFavorite === true }
+        ]));
+        cloudBookmarks.forEach(bookmark => bookmarksById.set(String(bookmark.id), bookmark));
+        state.bookmarks = [...bookmarksById.values()];
+    } else {
+        state.categories = migrationSource?.categories?.length
+            ? migrationSource.categories.map(category => ({ ...category }))
+            : DEFAULT_CATEGORIES.map(category => ({ ...category }));
+        state.bookmarks = migrationSource?.bookmarks?.map(bookmark => ({
+            ...bookmark,
+            isFavorite: bookmark.isFavorite === true
+        })) || [];
+    }
+
+    await syncAccountData(userId, {
+        categories: state.categories,
+        bookmarks: state.bookmarks
+    });
+    if (migrateGuestState) {
+        localStorage.setItem('tv_legacy_data_migrated', 'true');
+    }
+    writeAccountLocalState(userId);
+    loadedAccountId = userId;
+    rebuildSearchIndex();
+    renderCategoryOptions();
+    renderCategories();
+    renderTags();
+    renderBookmarks();
+}
+
+async function handleAuthSession(session) {
+    const user = session?.user || null;
+    if (!user) {
+        if (currentUser) {
+            currentUser = null;
+            loadedAccountId = null;
+            state.categories = guestState.categories.map(category => ({ ...category }));
+            state.bookmarks = guestState.bookmarks.map(bookmark => ({ ...bookmark }));
+            rebuildSearchIndex();
+            renderCategoryOptions();
+            renderCategories();
+            renderTags();
+            renderBookmarks();
+        }
+        updateAuthControls();
+        return;
+    }
+
+    currentUser = user;
+    updateAuthControls();
+    if (loadedAccountId === user.id) return;
+    try {
+        await loadAccountData(user);
+    } catch (error) {
+        console.error('Could not load Supabase account data:', error);
+        showToast(`Could not load your cloud data: ${error.message}`, 'error');
+    }
+}
+
+function closeAuthModal() {
+    authModal.classList.add('hidden');
+}
+
+function getAuthRedirectUrl() {
+    if (window.location.protocol === 'file:') {
+        showToast('Open TabVault through localhost or its deployed URL to sign in.', 'error');
+        return null;
+    }
+    return `${window.location.origin}${window.location.pathname}`;
+}
+
+accountButton.addEventListener('click', () => {
+    if (!currentUser) authModal.classList.remove('hidden');
+});
+$('closeAuthModal').addEventListener('click', closeAuthModal);
+$('googleSignInButton').addEventListener('click', async () => {
+    const redirectTo = getAuthRedirectUrl();
+    if (!redirectTo) return;
+    try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo }
+        });
+        if (error) showToast(`Google sign-in failed: ${error.message}`, 'error');
+    } catch (error) {
+        showToast(`Google sign-in failed: ${error.message}`, 'error');
+    }
+});
+$('magicLinkForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const redirectTo = getAuthRedirectUrl();
+    if (!redirectTo) return;
+    const button = $('magicLinkButton');
+    button.disabled = true;
+    let error;
+    try {
+        ({ error } = await supabaseClient.auth.signInWithOtp({
+            email: $('authEmail').value.trim(),
+            options: { emailRedirectTo: redirectTo }
+        }));
+    } catch (requestError) {
+        error = requestError;
+    } finally {
+        button.disabled = false;
+    }
+    if (error) {
+        showToast(`Could not send sign-in link: ${error.message}`, 'error');
+        return;
+    }
+    closeAuthModal();
+    showToast('Check your email for the sign-in link.');
+});
+signOutButton.addEventListener('click', async () => {
+    try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) showToast(`Sign out failed: ${error.message}`, 'error');
+    } catch (error) {
+        showToast(`Sign out failed: ${error.message}`, 'error');
+    }
+});
 
 function showToast(message, type = 'success') {
     const toast = $('toast');
@@ -590,4 +866,28 @@ $('importInput').addEventListener('change', event => {
     event.target.value = '';
 });
 
-window.onload = () => { renderCategoryOptions(); renderCategories(); renderTags(); renderBookmarks(); };
+window.onload = async () => {
+    renderCategoryOptions();
+    renderCategories();
+    renderTags();
+    renderBookmarks();
+    updateAuthControls();
+
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        await handleAuthSession(data.session);
+    } catch (error) {
+        console.error('Supabase initialization failed:', error);
+        showToast(`Could not connect to Supabase: ${error.message}`, 'error');
+    }
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+        window.setTimeout(() => {
+            handleAuthSession(session).catch(error => {
+                console.error('Supabase authentication update failed:', error);
+                showToast('Could not load your account data.', 'error');
+            });
+        }, 0);
+    });
+};

@@ -1,0 +1,103 @@
+body { font-family: 'Inter', sans-serif; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0F172A; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+.bookmark-selection-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem;
+    border: 1px solid #1e293b;
+    border-radius: 0.75rem;
+    background: rgba(30, 41, 59, 0.35);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.bookmark-selection-item:hover {
+    background: rgba(51, 65, 85, 0.55);
+    border-color: #475569;
+    transform: translateY(-1px);
+}
+
+.bookmark-selection-item:has(input:checked) {
+    background: rgba(79, 70, 229, 0.16);
+    border-color: rgba(99, 102, 241, 0.7);
+}
+
+.bookmark-selection-checkbox {
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: 0 0 auto;
+    border: 2px solid #64748b;
+    border-radius: 0.35rem;
+    background: #0f172a;
+    cursor: pointer;
+    position: relative;
+}
+
+.bookmark-selection-checkbox:checked {
+    border-color: #818cf8;
+    background: #6366f1;
+}
+
+.bookmark-selection-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    top: 0.05rem;
+    width: 0.32rem;
+    height: 0.62rem;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.bookmark-selection-favicon {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    object-fit: contain;
+    padding: 0.35rem;
+    border: 1px solid #334155;
+    border-radius: 0.55rem;
+    background: #1e293b;
+}
+
+#confirmDeleteBookmark:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.2);
+}
+
+.bookmark-card.is-reorderable {
+    cursor: grab;
+}
+
+.bookmark-card.is-reorderable:active {
+    cursor: grabbing;
+}
+
+.bookmark-card-dragging {
+    opacity: 0.45;
+    border-color: #818cf8 !important;
+}
+
+.bookmark-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    color: #64748b;
+    cursor: grab;
+    padding: 0.25rem;
+    border-radius: 0.375rem;
+}
+
+.bookmark-drag-handle:hover {
+    color: #a5b4fc;
+    background: rgba(51, 65, 85, 0.6);
+}
+
+.bookmark-grid-dragging .bookmark-card.is-reorderable {
+    user-select: none;
+}

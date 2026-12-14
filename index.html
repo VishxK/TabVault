@@ -11,6 +11,8 @@
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Fuse.js fuzzy search -->
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
 
     <!-- Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -50,9 +52,12 @@
                 <button id="exportBtn" title="Export Bookmarks (JSON)" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition">
                     <i data-lucide="download" class="w-5 h-5"></i>
                 </button>
-                <label title="Import Bookmarks (JSON)" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition cursor-pointer">
+                <button id="exportFolderBtn" title="Export a folder" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                    <i data-lucide="folder-down" class="w-5 h-5"></i>
+                </button>
+                <label title="Import Bookmarks (JSON or HTML)" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition cursor-pointer">
                     <i data-lucide="upload" class="w-5 h-5"></i>
-                    <input type="file" id="importInput" accept=".json" class="hidden">
+                    <input type="file" id="importInput" accept=".json,.html,.htm" class="hidden">
                 </label>
             </div>
         </div>
@@ -65,12 +70,29 @@
         <aside class="w-full md:w-64 flex-shrink-0">
             <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 sticky top-22">
                 <div class="flex items-center justify-between mb-3 px-2">
-                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Categories</h2>
-                    <button id="addCategoryBtn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1">
-                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Folders</h2>
+                    <button id="addCategoryBtn" title="Create a new folder" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> New Folder
                     </button>
                 </div>
-                
+
+                <!-- Modal for folder export -->
+                <div id="exportFolderModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+                        <button id="closeExportFolderModal" class="absolute right-4 top-4 text-slate-400 hover:text-white" type="button">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                        <h3 class="text-lg font-bold text-slate-100 mb-1">Export Folder</h3>
+                        <p class="text-sm text-slate-400 mb-4">Choose a folder to export as a JSON backup.</p>
+                        <label for="exportFolderSelect" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Folder</label>
+                        <select id="exportFolderSelect" class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                        <div class="flex justify-end gap-3 pt-5">
+                            <button type="button" id="cancelExportFolder" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition">Cancel</button>
+                            <button type="button" id="confirmExportFolder" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm transition">Export Folder</button>
+                        </div>
+                    </div>
+                </div>
+
                 <nav id="categoryList" class="space-y-1">
                     <!-- Categories will be dynamically rendered here -->
                 </nav>
@@ -92,6 +114,10 @@
                 <div class="flex items-center gap-2">
                     <h2 id="currentCategoryTitle" class="text-lg font-bold text-slate-100">All Bookmarks</h2>
                     <span id="bookmarkCount" class="text-xs bg-slate-800 text-slate-400 border border-slate-700/50 px-2.5 py-0.5 rounded-full font-medium">0</span>
+                    <button id="emptyAddExistingBtn" class="hidden text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-2.5 py-1 rounded-lg transition">
+                        <i data-lucide="folder-plus" class="w-3.5 h-3.5 inline-block mr-1"></i>
+                        Add Existing
+                    </button>
                 </div>
                 <div id="activeTagFilter" class="hidden items-center gap-2 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs px-2.5 py-1 rounded-lg">
                     <span id="activeTagName">Tag</span>
@@ -120,7 +146,7 @@
 
     <!-- Modal for Add/Edit Bookmark -->
     <div id="bookmarkModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl relative">
             <button id="closeBookmarkModal" class="absolute right-4 top-4 text-slate-400 hover:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
@@ -139,7 +165,7 @@
                            class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Category</label>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Folder</label>
                     <select id="bookmarkCategory" class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <!-- Options generated dynamically -->
                     </select>
@@ -160,6 +186,59 @@
                     <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm transition shadow-lg shadow-indigo-500/20">Save Bookmark</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal for confirming bookmark deletion -->
+    <div id="deleteBookmarkModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+            <button id="closeDeleteBookmarkModal" class="absolute right-4 top-4 text-slate-400 hover:text-white" type="button">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="p-2 rounded-xl bg-rose-500/10 text-rose-400">
+                    <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-100">Confirm Deletion</h3>
+            </div>
+            <p id="deleteBookmarkWarning" class="text-sm text-slate-300 leading-6 mb-4"></p>
+            <label for="deleteBookmarkConfirmation" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                Type <span id="deleteBookmarkTitleLabel" class="text-slate-200 normal-case"></span> to confirm
+            </label>
+            <input type="text" id="deleteBookmarkConfirmation" autocomplete="off"
+                   class="w-full bg-slate-800 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                   placeholder="Type bookmark title">
+            <div class="flex justify-end gap-3 pt-5">
+                <button type="button" id="cancelDeleteBookmark" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition">Cancel</button>
+                <button type="button" id="confirmDeleteBookmark" disabled class="bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-medium px-4 py-2 rounded-xl text-sm transition">
+                    Delete Bookmark
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding existing bookmarks to a folder -->
+    <div id="existingBookmarksModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+            <button id="closeExistingBookmarksModal" class="absolute right-4 top-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-xl font-bold text-slate-100 mb-1">Add Existing Bookmarks</h3>
+            <p id="existingBookmarksFolderName" class="text-sm text-slate-400 mb-4"></p>
+            <div class="relative mb-3">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                <input type="search" id="existingBookmarksSearch" placeholder="Search bookmarks by title or URL..."
+                       class="w-full bg-slate-800 border border-slate-700/80 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500">Select bookmarks to move</span>
+                <span id="existingBookmarksSelectionCount" class="text-xs font-medium text-indigo-400">0 selected</span>
+            </div>
+            <div id="existingBookmarksList" class="max-h-80 overflow-y-auto space-y-2 pr-1"></div>
+            <div class="flex justify-end gap-3 pt-5 mt-3 border-t border-slate-800">
+                <button type="button" id="cancelExistingBookmarks" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition">Cancel</button>
+                <button type="button" id="saveExistingBookmarks" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm transition">Add Selected</button>
+            </div>
         </div>
     </div>
 
